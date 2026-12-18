@@ -1,0 +1,41 @@
+name: Build TRINHIOS (Theos)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install ldid dpkg
+
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$GITHUB_WORKSPACE/theos"
+          echo "THEOS=$GITHUB_WORKSPACE/theos" >> "$GITHUB_ENV"
+
+      - name: Build tweak
+        run: |
+          make clean
+          make package FINALPACKAGE=1
+
+      - name: Collect build outputs
+        run: |
+          mkdir -p build-output
+          find .theos -type f \( -name "TRINHIOS.dylib" -o -name "*.dylib" \) -exec cp {} build-output/ \; || true
+          find packages -type f -name "*.deb" -exec cp {} build-output/ \; 2>/dev/null || true
+          find build-output -maxdepth 1 -type f -print
+          test -n "$(find build-output -maxdepth 1 -type f -print -quit)"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRINHIOS-build
+          path: build-output/*
+          if-no-files-found: error
