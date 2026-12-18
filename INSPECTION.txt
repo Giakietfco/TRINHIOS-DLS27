@@ -1,0 +1,9 @@
+DLS IPA target:
+Bundle ID: com.firsttouch.dls7
+Executable: DLS
+Version: 27.030
+MinimumOSVersion: 15.0
+Main executable architecture: ARM64 (generic subtype)
+Build ARCHS: arm64
+User device: ARM64e, iOS 18.7.11
+Note: cryptid=0 only describes the main executable Mach-O encryption flag.
